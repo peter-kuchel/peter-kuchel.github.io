@@ -398,7 +398,7 @@ const mtx_txt = (mtx) => {
 	let new_row = ""
 	for (let i = 0; i < mtx["col_len"]; i++){
 		let choix = Math.floor(Math.random() * 1000)
-		let c = choix % 13
+		let c = choix % 31
 
 		if (mtx["chr"][i] === 1 && mtx["len"][i] < mtx["max_lens"][i]){
 			mtx["len"][i]++
@@ -406,7 +406,7 @@ const mtx_txt = (mtx) => {
 		} else{ 
 			if (c < 1){ 
 				mtx["len"][i]++
-				mtx["max_lens"][i] = (choix % 5) + 3
+				mtx["max_lens"][i] = (choix % 4) + 4
 				new_row += String(choix % 10) + String(mtx["len"][i])
 				mtx["chr"][i] = 1
 			}
@@ -430,7 +430,6 @@ const mtx_txt = (mtx) => {
 	let j = pos
 
 	do {
-		//a -= 0.01
 		let rel_j = pos < j ? j - pos : mtx["row_len"] - (pos - j)
 		for (let i = 0; i < (mtx["col_len"] * 2); i += 2){
 			let i_adj = Math.floor(i/2)
@@ -443,7 +442,7 @@ const mtx_txt = (mtx) => {
 					ctx.fillStyle = '#ffffff'
 				}
 				if (mtx["rows"][j][i+1] !== " "){
-					_a -= (( Number(mtx["rows"][j][i+1] * rel_j / 100)))
+					_a -= (( Number(mtx["rows"][j][i+1] * rel_j / 75)))
 					_a = Math.max(_a,0)
 					if (mtx["rows"][j][i+1] !== "1"){
 						let cc = Number(mtx["rows"][j][i])
@@ -487,7 +486,7 @@ const select_view = () => {
 	switch(track){
 		
 		case 6:	
-			tmr = setInterval(mtx_txt, 130, mtx)
+			tmr = setInterval(mtx_txt, 97, mtx)
 			break;
 		case 5: 
 			tmr = setInterval(r_mhyb, 65, mhyb)
