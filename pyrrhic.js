@@ -1,5 +1,5 @@
-let track = 0;
-const min_c = 0, max_c = 5;
+const min_c = 0, max_c = 6;
+let track = max_c;
 
 (() => {
 
@@ -118,12 +118,26 @@ const mhyb = {
 	d : 75
 }
 
+const mtx = {
+	rows : [],
+	pos : 0,
+	len : [],
+	max_lens : [],
+	chr : [],
+	canv_w : 0,
+	canv_h : 0,
+	row_len : 0,
+	col_len : 0,
+	max_len : 5,
+	f_size : 25
+
+}
 
 const r_mhyb = (mhyb) => {
 
 
 	let ctx = nctx()
-	
+	let _xo = xo, _yo = yo	
 	adja(mhyb)
 	let _a = mhyb["a"][0], _b = mhyb["a"][1], _g = mhyb["a"][2]
 
@@ -140,8 +154,8 @@ const r_mhyb = (mhyb) => {
 		let z = mhyb["oz"]
 
 
-		let x_ = fx(x,y,z) + xo
-		let y_ = fy(x,y,z) + yo
+		let x_ = fx(x,y,z) + _xo
+		let y_ = fy(x,y,z) + _yo
 		ctx.fillRect(x_, y_, 1.5, 1.5)	
 
 		z *= -1
@@ -346,30 +360,151 @@ const r_nut = (nut) => {
 	}
 }
 
+const setup_mtx = (mtx) => {
+	if (mtx["row_len"] !== 0) return 0;
+
+	let canvas = document.getElementById("c")
+	let ctx = canvas.getContext("2d")
+	let f_size = mtx["f_size"]
+	ctx.font = String(f_size) + "px serif";
+
+	let chr_len = ctx.measureText("0")
+	let col_len = Math.floor(canvas.width / chr_len.width)
+	let row_len = Math.floor(canvas.height / f_size)
+
+	for (let i = 0; i < row_len; i++)
+		mtx["rows"][i] = ""
+
+	for (let j = 0; j < col_len; j++){
+		mtx["len"][j] = 0
+		mtx["chr"][j] = 0
+	}
+
+	mtx["canv_h"] = canvas.height
+	mtx["canv_w"] = canvas.width
+	mtx["row_len"] = row_len
+	mtx["col_len"] = col_len
+
+
+}
+
+const mtx_txt = (mtx) => {
+		
+	let ctx = nctx()
+	let fs = mtx["f_size"]
+	ctx.font = String(fs) + "px serif";
+
+
+	let new_row = ""
+	for (let i = 0; i < mtx["col_len"]; i++){
+		let choix = Math.floor(Math.random() * 1000)
+		let c = choix % 13
+
+		if (mtx["chr"][i] === 1 && mtx["len"][i] < mtx["max_lens"][i]){
+			mtx["len"][i]++
+			new_row += String(choix % 10) + String(mtx["len"][i])
+		} else{ 
+			if (c < 1){ 
+				mtx["len"][i]++
+				mtx["max_lens"][i] = (choix % 5) + 3
+				new_row += String(choix % 10) + String(mtx["len"][i])
+				mtx["chr"][i] = 1
+			}
+			else {
+				new_row += "  "
+				mtx["chr"][i] = 0
+				mtx["len"][i] = 0
+				
+			}
+		}
+
+	}
+	let pos  = mtx["pos"]
+	let w_height = 0
+	mtx["rows"][pos] = new_row
+
+	ctx.globalAlpha = 1
+	let a = ctx.globalAlpha
+	let _a = a
+
+	let j = pos
+
+	do {
+		//a -= 0.01
+		let rel_j = pos < j ? j - pos : mtx["row_len"] - (pos - j)
+		for (let i = 0; i < (mtx["col_len"] * 2); i += 2){
+			let i_adj = Math.floor(i/2)
+			let c = mtx["rows"][j][i]
+			_a = a
+			if (mtx["rows"][j] !== ""){
+
+				ctx.fillStyle = '#07ef7b'
+				if (mtx["rows"][j][i+1] === "1"){
+					ctx.fillStyle = '#ffffff'
+				}
+				if (mtx["rows"][j][i+1] !== " "){
+					_a -= (( Number(mtx["rows"][j][i+1] * rel_j / 100)))
+					_a = Math.max(_a,0)
+					if (mtx["rows"][j][i+1] !== "1"){
+						let cc = Number(mtx["rows"][j][i])
+						let m = (cc + rel_j) % 10 
+						c = m > 9 ? 0 : m
+					}	
+				}
+
+				ctx.globalAlpha = _a
+				ctx.fillText(c, i * 12.5 ,w_height)
+			}
+		}
+
+		if ( j + 1 === mtx["row_len"] )
+			j = 0
+		else 
+			j++
+
+		w_height += fs
+
+
+	} while (j !== pos);	
+
+	
+	if ( pos - 1 < 0 )
+		pos = mtx["row_len"] - 1
+	else 
+		pos--
+
+	mtx["pos"] = pos
+
+}
+
 const select_view = () => {
 	
 	if (tmr !== undefined){
 		clearInterval(tmr)
+
 	}
-	
+
 	switch(track){
 		
+		case 6:	
+			tmr = setInterval(mtx_txt, 130, mtx)
+			break;
 		case 5: 
 			tmr = setInterval(r_mhyb, 65, mhyb)
 			break;
-		case 2: 
+		case 0: 
 			tmr = setInterval(r_hyb, 65, hyb)
 			break;
-		case 0: 
+		case 1: 
 			tmr = setInterval(r_sqr, 65, sqr)
 			break;
-		case 1:
+		case 2:
 			tmr = setInterval(r_pyr, 65, pyr)
 			break;
-		case 4: 
+		case 3: 
 			tmr = setInterval(r_nut, 65, nut)
 			break;
-		case 3: 
+		case 4: 
 			tmr = setInterval(r_sph, 65, sph)
 			break;
 	}
@@ -386,6 +521,7 @@ const  move_right = (event) => {
 	select_view()
 }
 
+setup_mtx(mtx)
 select_view()
 document.getElementById("b1").addEventListener("click", move_left, false)
 document.getElementById("b2").addEventListener("click", move_right, false)
